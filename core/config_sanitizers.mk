@@ -210,6 +210,14 @@ endif
 ifneq ($(my_sanitize),)
   fsanitize_arg := $(subst $(space),$(comma),$(my_sanitize))
   my_cflags += -fsanitize=$(fsanitize_arg)
+  # A modern clang's "integer" group also has implicit-conversion and
+  # unsigned-shift-base, which trap on conversions this tree makes on purpose;
+  # keep clang 5's meaning (as soong's sanitize.go does).
+  ifneq (,$(filter integer,$(my_sanitize)))
+    ifneq (,$(filter -Wno-error,$(GLOBAL_CLANG_CFLAGS_NO_OVERRIDE)))
+      my_cflags += -fno-sanitize=implicit-conversion,unsigned-shift-base
+    endif
+  endif
 
   ifdef LOCAL_IS_HOST_MODULE
     my_cflags += -fno-sanitize-recover=all
