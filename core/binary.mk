@@ -1745,6 +1745,16 @@ else
 endif
 endif
 
+# With a modern clang no warning is an error (see the -Werror comment above;
+# soong negates the global -Werror=<name> flags): drop the module's own.
+ifneq (,$(filter -Wno-error,$(GLOBAL_CLANG_CFLAGS_NO_OVERRIDE)))
+  my_cflags := $(filter-out -Werror -Werror=%,$(my_cflags))
+  my_cppflags := $(filter-out -Werror -Werror=%,$(my_cppflags))
+  my_conlyflags := $(filter-out -Werror -Werror=%,$(my_conlyflags))
+  my_asflags := $(filter-out -Werror -Werror=%,$(my_asflags))
+  my_cflags_no_override := $(filter-out -Werror -Werror=%,$(my_cflags_no_override))
+endif
+
 # Disable clang-tidy if it is not found, or with a modern clang (see the
 # -Werror comment above): the 2017 tree's tidy checks and warnings-as-errors
 # settings were written for clang-tidy 5.
