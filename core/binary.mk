@@ -1731,7 +1731,11 @@ ifeq ($(my_strict),true)
 endif
 
 # Add -Werror if LOCAL_PATH is in the WARNING_DISALLOWED project list,
-# or not in the WARNING_ALLOWED project list.
+# or not in the WARNING_ALLOWED project list. Not with a modern clang, whose
+# new warnings the 2017 tree was never built against: soong then puts
+# -Wno-error into GLOBAL_CLANG_CFLAGS_NO_OVERRIDE (build/soong
+# cc/config/clang.go), and a -Werror here would come after it.
+ifeq (,$(filter -Wno-error,$(GLOBAL_CLANG_CFLAGS_NO_OVERRIDE)))
 ifneq (,$(strip $(call find_warning_disallowed_projects,$(LOCAL_PATH))))
   my_cflags_no_override += -Werror
 else
@@ -1739,9 +1743,14 @@ else
     my_cflags_no_override += -Werror
   endif
 endif
+endif
 
-# Disable clang-tidy if it is not found.
+# Disable clang-tidy if it is not found, or with a modern clang (see the
+# -Werror comment above): the 2017 tree's tidy checks and warnings-as-errors
+# settings were written for clang-tidy 5.
 ifeq ($(PATH_TO_CLANG_TIDY),)
+  my_tidy_enabled := false
+else ifneq (,$(filter -Wno-error,$(GLOBAL_CLANG_CFLAGS_NO_OVERRIDE)))
   my_tidy_enabled := false
 else
   # If LOCAL_TIDY is not defined, use global WITH_TIDY
