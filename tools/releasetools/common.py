@@ -43,6 +43,8 @@ class Options(object):
         "linux2": "out/host/linux-x86",
         "darwin": "out/host/darwin-x86",
     }
+    if sys.platform == "linux2" and platform.machine() == "aarch64":
+      platform_search_path["linux2"] = "out/host/linux-arm64"
 
     self.search_path = platform_search_path.get(sys.platform, None)
     self.signapk_path = "framework/signapk.jar"  # Relative to search_path
