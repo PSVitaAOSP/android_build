@@ -122,12 +122,15 @@ HOST_OS_EXTRA:=$(shell python -c "import platform; print(platform.platform())")
 BUILD_OS := $(HOST_OS)
 
 HOST_CROSS_OS :=
-# We can cross-build Windows binaries on Linux
+# We can cross-build Windows binaries on Linux (x86_64 hosts only: the
+# mingw toolchain is an x86-64 prebuilt)
 ifeq ($(HOST_OS),linux)
+ifeq (,$(findstring aarch64,$(UNAME)))
 HOST_CROSS_OS := windows
 HOST_CROSS_ARCH := x86
 HOST_CROSS_2ND_ARCH := x86_64
 2ND_HOST_CROSS_IS_64_BIT := true
+endif
 endif
 
 ifeq ($(HOST_OS),)
@@ -140,8 +143,15 @@ ifneq (,$(findstring x86_64,$(UNAME)))
   HOST_2ND_ARCH := x86
   HOST_IS_64_BIT := true
 else
+ifneq (,$(findstring aarch64,$(UNAME)))
+  # Native aarch64 host: 64-bit only, no 32-bit host arch.
+  HOST_ARCH := arm64
+  HOST_2ND_ARCH :=
+  HOST_IS_64_BIT := true
+else
 ifneq (,$(findstring i686,$(UNAME))$(findstring x86,$(UNAME)))
 $(error Building on a 32-bit x86 host is not supported: $(UNAME)!)
+endif
 endif
 endif
 
@@ -164,7 +174,12 @@ endif
 endif
 
 # We don't want to move all the prebuilt host tools to a $(HOST_OS)-x86_64 dir.
+ifeq ($(HOST_ARCH),arm64)
+# Native aarch64 host tools live in $(HOST_OS)-arm64 prebuilt dirs.
+HOST_PREBUILT_ARCH := arm64
+else
 HOST_PREBUILT_ARCH := x86
+endif
 # This is the standard way to name a directory containing prebuilt host
 # objects. E.g., prebuilt/$(HOST_PREBUILT_TAG)/cc
 HOST_PREBUILT_TAG := $(BUILD_OS)-$(HOST_PREBUILT_ARCH)

@@ -243,7 +243,9 @@ function setpaths()
     # add kernel specific binaries
     case $(uname -s) in
         Linux)
-            export ANDROID_DEV_SCRIPTS=$ANDROID_DEV_SCRIPTS:$T/prebuilts/misc/linux-x86/dtc:$T/prebuilts/misc/linux-x86/libufdt
+            local misc_tag=linux-x86
+            [ "$(uname -m)" = aarch64 ] && misc_tag=linux-arm64
+            export ANDROID_DEV_SCRIPTS=$ANDROID_DEV_SCRIPTS:$T/prebuilts/misc/$misc_tag/dtc:$T/prebuilts/misc/$misc_tag/libufdt
             ;;
         *)
             ;;

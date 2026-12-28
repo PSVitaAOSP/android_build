@@ -12,6 +12,9 @@ endif
 ifndef KATI
 
 host_prebuilts := linux-x86
+ifeq ($(shell uname -m),aarch64)
+host_prebuilts := linux-arm64
+endif
 ifeq ($(shell uname),Darwin)
 host_prebuilts := darwin-x86
 endif
