@@ -21,9 +21,15 @@ DEX2OAT_DEPENDENCY += $(DEX2OAT)
 PRELOADED_CLASSES := $(call word-colon,1,$(firstword \
     $(filter %system/etc/preloaded-classes,$(PRODUCT_COPY_FILES))))
 
-# Use the first compiled-classes file in PRODUCT_COPY_FILES.
+# Use the first compiled-classes file in PRODUCT_COPY_FILES, unless the
+# product compiles every boot classpath class
+# (PRODUCT_DEX_PREOPT_BOOT_IMAGE_COMPILE_ALL).
+ifneq (true,$(PRODUCT_DEX_PREOPT_BOOT_IMAGE_COMPILE_ALL))
 COMPILED_CLASSES := $(call word-colon,1,$(firstword \
     $(filter %system/etc/compiled-classes,$(PRODUCT_COPY_FILES))))
+else
+COMPILED_CLASSES :=
+endif
 
 # Use the first dirty-image-objects file in PRODUCT_COPY_FILES.
 DIRTY_IMAGE_OBJECTS := $(call word-colon,1,$(firstword \
